@@ -1,5 +1,7 @@
 name: Compilar mod
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,13 +19,13 @@ jobs:
         working-directory: TextileIndustry
         shell: bash
         run: gradle build --no-daemon --stacktrace 2>&1 | tee ../registro.txt
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: mod-jar
-          path: TextileIndustry/build/libs/*.jar
+      - name: Publicar jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.4.0-${{ github.run_number }}" TextileIndustry/build/libs/*.jar --title "Textile Industry 1.4.0" --notes "Mod compilado" --latest
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: registro-error
           path: registro.txt
+
